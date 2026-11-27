@@ -1,0 +1,46 @@
+(hakem 1)
+; Conservation: physics and banking. A lemma, an analogy that uses it, and a metaphor.
+
+(sig phys
+  (fn E 1 empirical)        ; energy of a state
+  (rel Exch 2 definitional))     ; an exchange step
+(theory Physics phys
+  (ax cons (all (all (imp (Exch v0 v1) (= (E v0) (E v1)))))))
+
+(sig bank
+  (fn Dep 1 empirical)      ; total deposits
+  (fn Net 1 empirical)      ; deposits minus loans
+  (rel Tr 2 definitional)        ; transfer between accounts
+  (rel Cr 2 definitional))       ; issuing a loan
+(theory Banking bank
+  (ax trDep   (all (all (imp (Tr v0 v1) (= (Dep v0) (Dep v1))))))
+  (ax trNet   (all (all (imp (Tr v0 v1) (= (Net v0) (Net v1))))))
+  (ax crNet   (all (all (imp (Cr v0 v1) (= (Net v0) (Net v1))))))
+  (ax crMoney (all (all (imp (Cr v0 v1) (not (= (Dep v0) (Dep v1))))))))
+
+; Every banking step preserves the net position.
+(lemma stepNet Banking
+  (all (all (imp (or (Tr v0 v1) (Cr v0 v1)) (= (Net v0) (Net v1)))))
+  (allI (allI (impI (or (Tr v0 v1) (Cr v0 v1))
+    (orE (hyp 0)
+      (impE (allE v1 (allE v0 (ax trNet))) (hyp 0))
+      (impE (allE v1 (allE v0 (ax crNet))) (hyp 0)))))))
+
+; Glossary: energy = net position, exchange = any banking step.
+(morph net phys bank
+  (fn E (Net p0))
+  (rel Exch (or (Tr p0 p1) (Cr p0 p1))))
+
+(analogy physicsToBanking Physics Banking net
+  (model 2 (fn Dep 0 1) (fn Net 0 0) (rel Tr 1 0 0 1) (rel Cr 0 0 1 0))
+  (oblig cons (ax stepNet)))
+
+; Glossary: energy = deposits. Metaphor: a loan changes deposits.
+(morph dep phys bank
+  (fn E (Dep p0))
+  (rel Exch (or (Tr p0 p1) (Cr p0 p1))))
+
+(refute depositsMetaphor Physics Banking dep
+  (all (all (imp (Exch v0 v1) (= (E v0) (E v1)))))
+  (ax cons)
+  (model 2 (fn Dep 0 1) (fn Net 0 0) (rel Tr 1 0 0 1) (rel Cr 0 0 1 0)))

@@ -1,0 +1,16 @@
+{
+  "description": "Hakem-Bench v0: re-derive corpus claims from stripped documents, plus goals beyond the classical baseline.",
+  "tasks": [
+    {"kind": "lemma", "doc": "conservation.hkm", "name": "stepNet", "theory": "Banking",
+     "goal": "(all (all (imp (or (Tr v0 v1) (Cr v0 v1)) (= (Net v0) (Net v1)))))"},
+    {"kind": "glossary", "doc": "conservation.hkm", "name": "physicsToBanking", "a": "Physics", "b": "Banking", "morph": "net",
+     "expect": "analogy"},
+    {"kind": "glossary", "doc": "conservation.hkm", "name": "depositsMetaphor", "a": "Physics", "b": "Banking", "morph": "dep",
+     "expect": "refute"},
+    {"kind": "lemma", "doc": "policy.hkm", "name": "prevent", "theory": "WithNorm", "goal": "(Ought act)"},
+    {"kind": "lemma", "doc": "orders.hkm", "name": "reflInst", "theory": "Preorder", "goal": "(all (Le v0 v0))"},
+    {"kind": "lemma", "doc": "orders.hkm", "name": "trans3", "theory": "Preorder",
+     "goal": "(all (all (all (all (imp (Le v0 v1) (imp (Le v1 v2) (imp (Le v2 v3) (Le v0 v3))))))))"},
+    {"kind": "lemma", "doc": "orders.hkm", "name": "hasUpper", "theory": "Preorder", "goal": "(all (ex (Le v0 v1)))"}
+  ]
+}

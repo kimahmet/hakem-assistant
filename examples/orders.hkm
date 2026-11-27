@@ -1,0 +1,8 @@
+(hakem 1)
+; Orders: goals that need steps the classical baseline prover does not take yet
+; (choosing an intermediate witness, existential introduction).
+
+(sig ord (rel Le 2 definitional))
+(theory Preorder ord
+  (ax refl  (all (Le v0 v0)))
+  (ax trans (all (all (all (imp (Le v0 v1) (imp (Le v1 v2) (Le v0 v2))))))))

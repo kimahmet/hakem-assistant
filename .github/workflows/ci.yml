@@ -1,0 +1,42 @@
+name: hakem-assistant
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Checkout Hakem (the referee)
+        uses: actions/checkout@v5
+        with:
+          repository: kimahmet/hakem
+          path: hakem
+
+      - name: elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Hakem's checker
+        working-directory: hakem
+        run: lake build hakem
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests (unit and integration)
+        env:
+          HAKEM_BIN: ${{ github.workspace }}/hakem/.lake/build/bin/hakem
+        run: python -m unittest discover -s tests -v
+
+      - name: Hakem-Bench
+        env:
+          HAKEM_BIN: ${{ github.workspace }}/hakem/.lake/build/bin/hakem
+        run: python -m hakem_assistant bench examples/bench.json | tee -a "$GITHUB_STEP_SUMMARY"

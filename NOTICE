@@ -1,0 +1,16 @@
+hakem-assistant — an untrusted assistant referee for Hakem
+Copyright 2026 kimahmet (https://github.com/kimahmet)
+
+Part of the Hakem project, which originates from the vision and direction of kimahmet:
+a kernel-checked "writing system" for AI through which models record, communicate and
+verify interdisciplinary results, and through which the oversight of autonomous AI
+learning can be automated.
+
+The implementation was developed with the assistance of Claude (Anthropic),
+working under kimahmet's direction.
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Under Section 4(d) of the License, redistributions and derivative works must
+retain this NOTICE file (or its attribution notices) in a readable form.
+Please cite this project when you use or extend it (see CITATION.cff).

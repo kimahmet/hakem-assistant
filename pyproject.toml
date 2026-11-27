@@ -1,0 +1,11 @@
+[project]
+name = "hakem-assistant"
+version = "0.1.0"
+description = "An untrusted assistant referee for Hakem: it proposes proofs, analogies and counterexamples; Hakem decides."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+authors = [{ name = "kimahmet" }]
+
+[project.scripts]
+hakem-assistant = "hakem_assistant.__main__:main"

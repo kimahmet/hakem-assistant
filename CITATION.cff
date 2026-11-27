@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use or extend hakem-assistant, please cite it as below."
+title: "hakem-assistant: an untrusted assistant referee for Hakem"
+abstract: >-
+  Proof search, counterexample search and glossary judging for the Hakem language.
+  Every proposal is checked by Hakem, whose checker is proved sound in Lean 4.
+  A home for machine-learning methods (verifiable-reward RL, search, autoformalization)
+  that never enter the trusted base.
+authors:
+  - alias: kimahmet
+    website: "https://github.com/kimahmet"
+repository-code: "https://github.com/kimahmet/hakem-assistant"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-11-27"
+references:
+  - type: software
+    title: "Proof Is All You Need: A Kernel-Checked Writing System for Automating the Oversight of Autonomous AI Learning"
+    authors:
+      - alias: kimahmet
+    repository-code: "https://github.com/kimahmet/hakem"

@@ -20,6 +20,7 @@ propose, a kernel checks. Here it is extended to claims that cross disciplines.
 | **Best-of-n sampling, test-time compute scaling** | Generate many candidates and pick with the verifier | Because the verifier is exact, more samples translate directly into more solved goals |
 | **Step-level prediction with tree search** (best-first, MCTS, HyperTree Proof Search) | Build the proof rule by rule, expanding promising branches | Natural-deduction rules are the action space; a closed subgoal is the reward |
 | **Value (critic) model** | Estimate "is this subgoal provable?" | Guides MCTS |
+| **Grammar-constrained decoding** (GBNF via llama.cpp, XGrammar, llguidance) | Mask tokens so every sample reads and elaborates | `grammar.py` builds the grammar per document: names and arities are context, so binder depth and model size are unrolled. No sample is wasted on syntax; best-of-n budget goes to content |
 | **Draft–sketch–prove** | Split a natural-language draft into sub-lemmas | Sub-lemmas become `lemma` entries and join the corpus |
 | **Reasoning models with long chains of thought** | Planning on hard goals | As generators; their output is still checked |
 | **Neuro-symbolic bridge to classical ATPs** (Vampire, E) and SMT (Z3) | Hakem is first-order logic, so mature provers apply directly | Export to TPTP; reconstruct the found proof as a Hakem certificate (see below) |
@@ -111,7 +112,7 @@ on the definition of the reward, not on the verifier.
 
 | Phase | Needs | Content | Status |
 |---|---|---|---|
-| **0** | This machine only | Classical proof search; finite model search; glossary judging (analogy or metaphor); Hakem-Bench skeleton | **Done (v0.1).** Next: TPTP export and a Vampire/E bridge; SAT-based model finding |
+| **0** | This machine only | Classical proof search; finite model search; glossary judging (analogy or metaphor); Hakem-Bench skeleton; grammar-constrained decoding | **Done (v0.1).** Next: TPTP export and a Vampire/E bridge; SAT-based model finding |
 | **0b** | Lean work in Hakem | A resolution calculus with a soundness proof, so ATP output becomes a certificate directly | Planned |
 | **1** | Claude API key (paid) | Generate–check–repair prover; autoformalization with equivalence checking; glossary proposals | Planned |
 | **2** | GPU (cloud or own) and an open-weights model | SFT and expert iteration from the ledger; GRPO with Hakem's reward; value model and MCTS; premise selection model | Planned |
@@ -129,6 +130,11 @@ on the definition of the reward, not on the verifier.
   * `judge_glossary` proves every translated axiom and finds a target model, and proposes
     an `analogy`. If that fails, it finds a target model that breaks a translated axiom and
     proposes a `refute`.
+* `grammar.py`: per-document GBNF of the next entry. Tested two ways: every sampled entry,
+  given to Hakem, reads, elaborates and has `"wellformed": true` certificates; and the GBNF
+  text, loaded into llguidance, accepts every sample and rejects an unbound variable.
+  Limits: binder depth up to `max_depth` (default 4), model sizes up to `max_size`
+  (default 3); `sig` and `theory` entries are not generated.
 * `bench.py`: runs a task file. Every proposal is judged by Hakem.
 
 Current Hakem-Bench v0 result: 5 of 7 tasks solved, and all 5 were accepted by Hakem. The

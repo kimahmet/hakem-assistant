@@ -31,6 +31,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: llguidance (to test the GBNF grammar against a real engine)
+        run: pip install llguidance
+
       - name: Tests (unit and integration)
         env:
           HAKEM_BIN: ${{ github.workspace }}/hakem/.lake/build/bin/hakem

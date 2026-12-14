@@ -83,3 +83,34 @@ targets for learned provers.
 | `hakem_assistant/bench.py`, `examples/` | Hakem-Bench |
 
 Licensed under Apache-2.0; derivative works must retain `NOTICE`.
+
+### Certificate backends
+
+```sh
+python -m hakem_assistant --backend classic bench examples/bench.json
+python -m hakem_assistant --backend axiom bench examples/bench.json
+python -m hakem_assistant.compare --forecast "$HOME/forecast-engine/ForecastFormal"
+```
+
+The default classic search and the premise-only axiom baseline implement
+`Backend.propose(doc, theory, goal)`. Return one proof S-expression or None.
+The caller fixes the lemma name, theory and goal, parses the certificate and
+submits the resulting document to Hakem. Glossary searches still use the
+classical logic and model finder. A malformed response is reported separately
+from a rejected submission.
+
+For an optional local model, start a loopback llama.cpp server with your own
+GGUF, for example `llama-server --host 127.0.0.1 --port 18081 -m "$MODEL" -c 4096 -np 1`.
+Add `--llama` to the comparison or choose `--backend llama` for a lemma or bench.
+The adapter sends only the selected task to 127.0.0.1 on that port. It never
+starts an inference service or downloads weights. Use HAKEM_TEST_LLAMA=1 for
+the opt-in integration test.
+
+The comparison rechecks the positive and negative corpus documents unchanged,
+then removes lemma proofs and requests new certificates for those statements.
+Both masked cases use the same stepNet goal in different contexts. Negative
+controls are never scored as repaired documents. The optional ForecastFormal
+run masks two specific theorem bodies in memory and tries a fixed tactic
+portfolio in the original project. Those are derived exercises, not outstanding
+project holes. Lean checks those completions separately from Hakem. Times
+include verification. Different proof languages have separate denominators.

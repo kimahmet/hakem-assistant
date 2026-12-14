@@ -8,7 +8,8 @@ from .logic import Doc, form_of, parse_doc, show_form, translate
 from .models import find_model
 from .prover import Prover, show_proof
 from .hakem import judge
-from .sexp import read
+from .sexp import read, show
+from .backends import Backend, Classic
 
 
 @dataclass
@@ -27,15 +28,28 @@ def _with(doc: Doc, entry: str) -> str:
     return doc.text.rstrip() + "\n\n; --- proposed by hakem-assistant ---\n" + entry + "\n"
 
 
-def prove_lemma(doc: Doc, name: str, theory: str, goal_sexp: str) -> Result:
+def prove_lemma(doc: Doc, name: str, theory: str, goal_sexp: str, *, backend: Backend | None = None) -> Result:
     """Search a proof of `goal` in `theory`; propose `(lemma …)`."""
     t0 = time.time()
-    th = doc.theories[theory]
-    goal = form_of(read(goal_sexp)[0])
-    p = Prover(th.context()).prove(goal)
-    if p is None:
+    if not name or any(c.isspace() or c in "();" for c in name):
+        raise ValueError("invalid lemma name")
+    if theory not in doc.theories:
+        raise ValueError("unknown theory")
+    goal_expr, = read(goal_sexp)
+    goal = form_of(goal_expr)
+    statement = show_form(goal, 0, {})
+    proof = (backend if backend is not None else Classic()).propose(doc, theory, goal)
+    if proof is None:
         return Result(f"lemma {name}", None, None, time.time() - t0)
-    entry = f"(lemma {name} {theory}\n  {show_form(goal, 0, {})}\n  {show_proof(p)})"
+    # A proposer can fill one proof slot only. Re-serialize before composing the document.
+    try:
+        cert, = read(proof)
+        if not isinstance(cert, list) or not cert:
+            raise ValueError("not a proof term")
+        term = show(cert)
+    except (ValueError, RecursionError):
+        return Result(f"lemma {name}", proof, None, time.time() - t0)
+    entry = f"(lemma {name} {theory}\n  {statement}\n  {term})"
     return Result(f"lemma {name}", entry, judge(_with(doc, entry)), time.time() - t0)
 
 
@@ -74,6 +88,5 @@ def judge_glossary(doc: Doc, name: str, a: str, b: str, morph: str, **search) ->
 
 def strip_claims(text: str) -> str:
     """The definitions of a document without its claims (for re-deriving them)."""
-    from .sexp import read, show
     keep = [e for e in read(text) if e[0] in ("hakem", "sig", "theory", "morph")]
     return "\n".join(show(e) for e in keep) + "\n"

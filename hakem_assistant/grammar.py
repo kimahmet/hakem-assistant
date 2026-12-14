@@ -100,7 +100,7 @@ def _sep(items) -> list:
 
 
 def entry_grammar(doc: Doc, name: str = "proposed", kinds=KINDS, theory: str | None = None,
-                  max_depth: int = 4, max_size: int = 3) -> Grammar:
+                  max_depth: int = 4, max_size: int = 3, *, certificate_only: bool = False) -> Grammar:
     """Grammar of one entry `name` to append to `doc`.
 
     `kinds`: which entries (lemma, analogy, refute, verdict, morph). `theory`: restrict lemma
@@ -176,6 +176,12 @@ def entry_grammar(doc: Doc, name: str = "proposed", kinds=KINDS, theory: str | N
 
     def src_ok(t):
         return theory is None or t == theory
+
+    if certificate_only:
+        if theory not in doc.theories or tuple(kinds) != ("lemma",):
+            raise ValueError("a certificate grammar needs one lemma theory")
+        g.rule("root", [[proof(theory, 0)]])
+        return g.prune()
 
     root = []
     for t, th in doc.theories.items():
